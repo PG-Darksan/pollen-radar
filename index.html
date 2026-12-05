@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花粉レーダー — 現在地周辺の花粉飛散マップ・花粉図鑑・症状別の薬選びガイド</title>
+  <meta
+    name="description"
+    content="現在地周辺の花粉飛散状況をリアルタイム気象×大気質（PM2.5・黄砂）×地域別飛散カレンダーで可視化。スギ・ヒノキ・シラカバ・イネ科・ブタクサ等10種の花粉図鑑と、眠気・症状別の市販薬/処方薬・点鼻薬・点眼薬の選び方を網羅した無料Webアプリ。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="花粉レーダー — 現在地周辺の花粉マップ・花粉図鑑・薬選びガイド" />
+  <meta
+    property="og:description"
+    content="GPS現在地や全国47都道府県の花粉飛散リスク・24時間推移・週間予報を地図でチェック。10種の花粉図鑑と症状別の薬選びナビ付き。"
+  />
+  <meta property="og:url" content="https://pg-darksan.github.io/pollen-radar/" />
+  <link rel="canonical" href="https://pg-darksan.github.io/pollen-radar/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "花粉レーダー（Pollen Radar Japan）",
+      "url": "https://pg-darksan.github.io/pollen-radar/",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ja",
+      "description": "現在地周辺の花粉飛散状況マップ・リアルタイム気象×大気質連携・10種の花粉図鑑・症状別の薬選び＆対処法ガイド。"
+    }
+  </script>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="花粉レーダー トップへ">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <span class="brand-text">
+          <span class="brand-name">花粉レーダー</span>
+          <span class="brand-sub">Pollen Radar Japan</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="主要セクション">
+        <a href="#observatory" class="nav-link">周辺マップ</a>
+        <a href="#forecast" class="nav-link">時間・週間予報</a>
+        <a href="#pollen-guide" class="nav-link">花粉図鑑</a>
+        <a href="#medicine-guide" class="nav-link">薬の選び方</a>
+        <a href="#daily-care" class="nav-link">生活対策</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#visitor-counter-card" class="header-visitor-pill" title="累計来客数（クリックで詳細）">
+          <span class="live-dot" id="header-live-dot" aria-hidden="true"></span>
+          <span class="header-visitor-label">来客</span>
+          <span class="header-visitor-count" id="header-visitor-count">—</span>
+        </a>
+
+        <a
+          href="https://hisator-notebook.com/"
+          id="header-hisator-pr"
+          class="header-pr-pill"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          title="PR・広告：HisatorNotebook — AI搭載オールインワンノート"
+        >
+          <img src="./assets/hisator-logo.png" alt="HisatorNotebook" width="20" height="20" decoding="async" />
+          <span class="header-pr-tag">PR</span>
+          <span class="header-pr-name">HisatorNotebook</span>
+        </a>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="ダークモード／ライトモード切替"
+          title="テーマ切替"
+        >
+          <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Season Preview Banner (visible only when non-live season preset is active) -->
+  <div class="preview-banner" id="preview-banner" hidden>
+    <div class="container preview-banner-inner">
+      <div class="preview-banner-text" id="preview-banner-text">
+        季節プレビュー表示中です。
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-back-live">
+        リアルタイム（今日）に戻す
+      </button>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- ====================================================================
+         SECTION 1: HERO OBSERVATORY & SURROUNDING POLLEN MAP
+         ==================================================================== -->
+    <section class="hero-section" id="observatory">
+      <div class="container">
+        <div class="hero-intro">
+          <div>
+            <p class="hero-kicker">LIVE POLLEN &amp; ATMOSPHERIC OBSERVATORY</p>
+            <h1 class="hero-title">現在地周辺の花粉飛散マップ ＆ 対策ナビ</h1>
+            <p class="hero-lead">
+              GPS現在地や指定エリアのリアルタイム気象（風向・風速・湿度・気温・雨上がり条件）とPM2.5・黄砂データ、地域別飛散カレンダーを組み合わせて周辺の花粉リスク・原因花粉・最適な薬選びを一覧できます。
+            </p>
+          </div>
+        </div>
+
+        <!-- Location & Season Toolbar -->
+        <div class="observatory-toolbar" role="region" aria-label="地点・季節の選択">
+          <div class="toolbar-row">
+            <button type="button" class="btn btn-primary" id="btn-locate">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                <circle cx="12" cy="12" r="8" stroke-opacity="0.45" />
+              </svg>
+              現在地を取得
+            </button>
+
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <label for="city-search" class="sr-only">市区町村や地名を検索</label>
+              <input
+                type="search"
+                id="city-search"
+                class="search-input"
+                placeholder="地名・市区町村を検索（例：渋谷、梅田、札幌、博多）"
+                autocomplete="off"
+              />
+              <div class="search-dropdown" id="search-dropdown" hidden></div>
+            </div>
+
+            <label for="pref-select" class="sr-only">47都道府県から選択</label>
+            <select id="pref-select" class="pref-select" aria-label="47都道府県から選択">
+              <option value="">47都道府県クイック選択</option>
+            </select>
+
+            <span class="geo-status" id="geo-status" aria-live="polite">
+              初期地点：東京都 千代田区（地図クリックや現在地ボタンで変更可）
+            </span>
+          </div>
+
+          <div class="season-bar" aria-label="表示時期の切替">
+            <span class="season-bar-label">時期切替：</span>
+            <div class="filter-chips" id="season-pills"></div>
+          </div>
+        </div>
+
+        <!-- Observatory Grid: Left Status Panel + Right Interactive Map -->
+        <div class="observatory-grid">
+          <!-- Left: Live Status & Breakdown -->
+          <div class="panel-card status-panel" aria-live="polite">
+            <div class="location-header">
+              <div>
+                <h2 class="location-name" id="loc-name">東京都 千代田区</h2>
+                <div class="location-meta mono" id="loc-meta">35.6812°N, 139.7671°E · 関東エリア · 読み込み中...</div>
+              </div>
+              <span class="data-mode-tag" id="data-mode-tag">気象×地域モデル</span>
+            </div>
+
+            <!-- Circular Gauge + Risk Summary -->
+            <div class="risk-hero-box">
+              <div class="risk-gauge-wrap">
+                <svg class="risk-gauge-svg" viewBox="0 0 112 112" aria-hidden="true">
+                  <circle class="gauge-track" cx="56" cy="56" r="46" />
+                  <circle
+                    class="gauge-progress"
+                    id="gauge-progress"
+                    cx="56"
+                    cy="56"
+                    r="46"
+                    stroke-dasharray="289.03"
+                    stroke-dashoffset="289.03"
+                  />
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-score" id="gauge-score">--</span>
+                  <span class="gauge-unit">飛散指数 / 100</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="risk-label-row">
+                  <span class="risk-badge" id="risk-badge">読込中</span>
+                  <span class="risk-range" id="risk-range">— 個/cm²目安</span>
+                </div>
+                <p class="risk-summary" id="risk-summary">
+                  周辺のリアルタイム気象・大気質データを取得しています…
+                </p>
+                <div class="burst-alert" id="burst-alert" hidden>
+                  雨上がりバースト注意：前日の降水後に乾燥・晴天となり花粉が一気に飛散しやすい条件です。
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Weather & Air Quality Grid -->
+            <div class="wx-metrics-grid">
+              <div class="wx-metric">
+                <span class="wx-metric-label">気温 / 天気</span>
+                <span class="wx-metric-val" id="wx-temp">-- °C</span>
+                <span class="wx-metric-sub" id="wx-desc">—</span>
+              </div>
+              <div class="wx-metric">
+                <span class="wx-metric-label">風速 / 風向</span>
+                <span class="wx-metric-val" id="wx-wind">-- m/s</span>
+                <span class="wx-metric-sub" id="wx-wind-dir">—</span>
+              </div>
+              <div class="wx-metric">
+                <span class="wx-metric-label">相対湿度</span>
+                <span class="wx-metric-val" id="wx-humid">-- %</span>
+                <span class="wx-metric-sub" id="wx-humid-note">—</span>
+              </div>
+              <div class="wx-metric">
+                <span class="wx-metric-label">PM2.5（実況）</span>
+                <span class="wx-metric-val" id="aq-pm25">--</span>
+                <span class="wx-metric-sub">μg/m³</span>
+              </div>
+              <div class="wx-metric">
+                <span class="wx-metric-label">砂塵・黄砂</span>
+                <span class="wx-metric-val" id="aq-dust">--</span>
+                <span class="wx-metric-sub">μg/m³</span>
+              </div>
+              <div class="wx-metric">
+                <span class="wx-metric-label">大気AQI / UV</span>
+                <span class="wx-metric-val" id="aq-aqi">--</span>
+                <span class="wx-metric-sub" id="aq-uv">UV --</span>
+              </div>
+            </div>
+
+            <div class="aq-adjuvant-box" id="aq-adjuvant-box">
+              <div class="aq-adjuvant-head">
+                <span>PM2.5・黄砂による症状悪化影響</span>
+                <span class="aq-pill is-low" id="aq-pill">確認中</span>
+              </div>
+              <span id="aq-adjuvant-note">リアルタイム大気質データを取得中です。</span>
+            </div>
+
+            <!-- Active Pollen Breakdown -->
+            <div class="active-pollen-block">
+              <h3>
+                <span>この地域・時期の主な花粉内訳</span>
+                <span class="mono" style="font-size:0.73rem;color:var(--ink-muted);" id="active-date-label">—</span>
+              </h3>
+              <div class="active-pollen-list" id="active-pollen-list"></div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Surrounding Pollen Map -->
+          <div class="panel-card map-panel">
+            <div class="map-panel-header">
+              <div>
+                <h2 class="map-panel-title">現在地周辺 8方位・広域花粉レーダーマップ</h2>
+                <div class="map-panel-hint">地図上の任意の地点をクリックすると、その場所の飛散状況と周辺8方位を即時再計算します</div>
+              </div>
+              <div class="map-layer-tabs" id="map-layer-tabs" role="tablist" aria-label="地図レイヤー切替">
+                <button type="button" class="tab-mini is-active" data-layer="pollen" role="tab" aria-selected="true">花粉リスク</button>
+                <button type="button" class="tab-mini" data-layer="wind" role="tab" aria-selected="false">風向・飛来</button>
+                <button type="button" class="tab-mini" data-layer="aq" role="tab" aria-selected="false">PM2.5範囲</button>
+              </div>
+            </div>
+
+            <div class="pollen-map-shell">
+              <div id="pollen-map" aria-label="現在地周辺の花粉飛散マップ"></div>
+            </div>
+
+            <div class="map-legend">
+              <div class="legend-scale" aria-label="飛散レベル凡例">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--risk-0)"></span>ほぼなし</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--risk-1)"></span>少ない</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--risk-2)"></span>やや多い</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--risk-3)"></span>多い</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--risk-4)"></span>非常に多い</span>
+              </div>
+              <span class="mono" id="map-ring-label">同心円：半径 10 km / 25 km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: 24-HOUR CURVE & 7-DAY FORECAST
+         ==================================================================== -->
+    <section class="section section-alt" id="forecast">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">HOURLY &amp; 7-DAY DISPERSION FORECAST</p>
+            <h2 class="section-title">時間帯別の飛散推移 ＆ 週間予報</h2>
+            <p class="section-desc">
+              日本の花粉は「昼前後（11〜14時：山林からの飛来）」と「夕方（17〜19時：上空からの落下と再飛散）」の2回ピークを迎えやすい傾向があります。週間予報の日をクリックすると、その日の時間推移を確認できます。
+            </p>
+          </div>
+        </div>
+
+        <div class="forecast-grid">
+          <div class="panel-card">
+            <div class="chart-header">
+              <h3 class="chart-title" id="hourly-chart-title">今日の時間帯別 花粉飛散リスク推移</h3>
+              <span class="chart-readout" id="hourly-readout">グラフにカーソルを合わせて時間別の風・気温を確認</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="hourly-chart" aria-label="24時間の花粉飛散リスクグラフ"></canvas>
+            </div>
+            <p class="chart-footnote">
+              ※ 各時間の気温・湿度・風速・降水量（Open-Meteo 実況・予報）と日周飛散カーブから算出。雨天時は洗い流し効果により大きく低下します。
+            </p>
+          </div>
+
+          <div class="panel-card">
+            <div class="chart-header">
+              <h3 class="chart-title">7日間の花粉・天気予報</h3>
+              <span class="chart-readout">行クリックで時間推移を切替</span>
+            </div>
+            <div class="week-list" id="week-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPONSOR BANNER 1: HisatorNotebook Feature PR Card
+         ==================================================================== -->
+    <aside class="sponsor-section" aria-label="スポンサー広告：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-card">
+          <div class="sponsor-logo-col">
+            <img
+              class="sponsor-logo"
+              src="./assets/hisator-logo.png"
+              width="68"
+              height="68"
+              alt="HisatorNotebook ロゴ"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="sponsor-pr-badge">PR · 広告</span>
+          </div>
+          <div>
+            <p class="sponsor-eyebrow">ALL-IN-ONE AI WORKSPACE · Windows / Android</p>
+            <h2 class="sponsor-title">症状メモ・お薬の記録も、仕事や勉強のノートも、1つのアプリに。</h2>
+            <p class="sponsor-desc">
+              <strong>HisatorNotebook</strong> は、マインドマップ・自由ノート・PDF直接書き込み・動画編集/学習・3大AI連携（Gemini / ChatGPT / Claude、APIキー不要）を統合したオールインワンノートアプリ。病院の検査結果PDF整理や毎年の花粉症対策メモ、日々の知的生産に最適です。
+            </p>
+            <ul class="sponsor-features">
+              <li>マインドマップ ＆ 自由ノート</li>
+              <li>PDF直接書き込み ＆ 動画メモ</li>
+              <li>3大AI連携（APIキー不要）</li>
+              <li>4画面分割 ＆ 30言語対応</li>
+            </ul>
+          </div>
+          <div class="sponsor-cta">
+            <a
+              class="btn btn-primary"
+              id="ad-mid-cta"
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook 公式サイトを見る ↗
+            </a>
+            <span class="sponsor-platform-note">Windows 10/11 · Android · 無料で開始OK</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         SECTION 3: POLLEN TYPES ENCYCLOPEDIA & 12-MONTH REGIONAL CALENDAR
+         ==================================================================== -->
+    <section class="section" id="pollen-guide">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">JAPAN POLLEN ATLAS &amp; SEASONAL CALENDAR</p>
+            <h2 class="section-title">日本の主な花粉の種類 ＆ 地域別飛散カレンダー</h2>
+            <p class="section-desc">
+              春のスギ・ヒノキだけでなく、北海道のシラカバ、冬から飛ぶハンノキ、初夏のイネ科、秋のブタクサ・ヨモギ・カナムグラまで全10種の特徴と「口腔アレルギー症候群（OAS）」の注意食品を網羅しています。
+            </p>
+          </div>
+        </div>
+
+        <!-- 12-Month Regional Heatmap Calendar -->
+        <div class="panel-card calendar-card">
+          <div class="calendar-head">
+            <div>
+              <h3 style="margin:0;font-size:1rem;">12ヶ月 地域別・花粉飛散カレンダー</h3>
+              <span style="font-size:0.78rem;color:var(--ink-muted);">選択中の現在地エリアに自動連動します（任意に地域変更も可能）</span>
+            </div>
+            <label for="cal-region-select" class="sr-only">カレンダー表示地域</label>
+            <select id="cal-region-select" class="calendar-region-select"></select>
+          </div>
+          <div class="calendar-scroll">
+            <table class="calendar-table" id="calendar-table" aria-label="地域別12ヶ月花粉飛散カレンダー"></table>
+          </div>
+          <p class="cal-note" id="cal-region-note"></p>
+        </div>
+
+        <!-- Season Filter & 10-Species Cards -->
+        <div class="section-head" style="margin-bottom:16px;">
+          <h3 style="margin:0;font-size:1.05rem;">花粉の種類別 詳解図鑑（全10種）</h3>
+          <div class="filter-chips" id="pollen-filter-chips" role="group" aria-label="季節で絞り込み">
+            <button type="button" class="chip-btn is-active" data-season="all">すべて（10種）</button>
+            <button type="button" class="chip-btn" data-season="spring">春（スギ・ヒノキ・シラカバ等）</button>
+            <button type="button" class="chip-btn" data-season="summer">初夏〜夏（イネ科）</button>
+            <button type="button" class="chip-btn" data-season="autumn">秋（ブタクサ・ヨモギ・カナムグラ）</button>
+          </div>
+        </div>
+
+        <div class="pollen-grid" id="pollen-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: MEDICATION GUIDE & INTERACTIVE MEDICINE FINDER
+         ==================================================================== -->
+    <section class="section section-alt" id="medicine-guide">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">EVIDENCE-BASED MEDICATION NAVIGATOR</p>
+            <h2 class="section-title">症状・生活スタイル別：花粉症の薬の選び方</h2>
+            <p class="section-desc">
+              花粉症の薬は「飲み薬（第2世代抗ヒスタミン薬・鼻閉薬・漢方）」「点鼻薬（ステロイド等）」「点眼薬」を目的に応じて組み合わせるのが基本です。運転の有無やつらい症状から候補を絞り込めます。
+            </p>
+          </div>
+        </div>
+
+        <div class="medical-disclaimer-strip" role="note" aria-label="医療上の免責事項">
+          <strong>医療・服薬に関する大切なご案内：</strong>
+          本ページの薬剤情報は一般的な医薬知識の整理を目的としており、医師の診断・処方に代わるものではありません。妊娠中・授乳中の方、小児、持病（緑内障・前立腺肥大・高血圧・心疾患・肝/腎機能障害・喘息など）のある方、他のお薬を服用中の方は、必ず医師またはドラッグストアの薬剤師・登録販売者にご相談ください。
+        </div>
+
+        <!-- Interactive Medicine Finder -->
+        <div class="panel-card finder-card">
+          <div class="finder-grid">
+            <div>
+              <h3 style="margin:0 0 14px;font-size:1.05rem;">かんたん薬選びナビ（条件を選択）</h3>
+
+              <div class="finder-group">
+                <span class="finder-group-label">1. つらい症状（複数選択OK）</span>
+                <div class="toggle-pills" id="finder-symptoms">
+                  <button type="button" class="toggle-pill is-active" data-symptom="sneeze">くしゃみ・さらさら鼻水</button>
+                  <button type="button" class="toggle-pill" data-symptom="congestion">つらい鼻づまり</button>
+                  <button type="button" class="toggle-pill is-active" data-symptom="eyes">目のかゆみ・充血</button>
+                  <button type="button" class="toggle-pill" data-symptom="throat">のどのイガイガ・咳</button>
+                </div>
+              </div>
+
+              <div class="finder-group">
+                <span class="finder-group-label">2. 眠気・運転の制約</span>
+                <div class="toggle-pills" id="finder-drowsy">
+                  <button type="button" class="toggle-pill is-active" data-drowsy="no_drowsy">運転・仕事あり（眠気NG）</button>
+                  <button type="button" class="toggle-pill" data-drowsy="balanced">バランス重視（1日1回など）</button>
+                  <button type="button" class="toggle-pill" data-drowsy="strong">効き目最優先（夜に服用可）</button>
+                </div>
+              </div>
+
+              <div class="finder-group">
+                <span class="finder-group-label">3. 希望の入手方法</span>
+                <div class="toggle-pills" id="finder-source">
+                  <button type="button" class="toggle-pill is-active" data-source="both">市販薬・処方薬の両方を見る</button>
+                  <button type="button" class="toggle-pill" data-source="otc">ドラッグストア市販薬（OTC）</button>
+                  <button type="button" class="toggle-pill" data-source="rx">病院の処方薬</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="finder-result-box" id="finder-result" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="med-tabs" id="med-tabs" role="tablist" aria-label="薬のカテゴリ">
+          <button type="button" class="med-tab-btn is-active" data-med-tab="oral" role="tab" aria-selected="true">
+            飲み薬（抗ヒスタミン・鼻閉・漢方）
+          </button>
+          <button type="button" class="med-tab-btn" data-med-tab="nasal" role="tab" aria-selected="false">
+            点鼻薬（ステロイド・注意点）
+          </button>
+          <button type="button" class="med-tab-btn" data-med-tab="eye" role="tab" aria-selected="false">
+            点眼薬（目薬・コンタクト）
+          </button>
+          <button type="button" class="med-tab-btn" data-med-tab="clinical" role="tab" aria-selected="false">
+            病院での専門・根本治療
+          </button>
+        </div>
+
+        <!-- Tab Pane 1: Oral Antihistamines + Scatter Chart + Congestion/Kampo -->
+        <div class="med-pane" id="med-pane-oral" role="tabpanel">
+          <div class="scatter-layout">
+            <div class="panel-card">
+              <div class="chart-header">
+                <h3 class="chart-title">第2世代抗ヒスタミン薬：効果の強さ × 眠気の少なさマップ</h3>
+                <span class="chart-readout">各プロットをクリックで詳細表示</span>
+              </div>
+              <div class="scatter-canvas-wrap">
+                <canvas id="med-scatter-canvas" aria-label="抗ヒスタミン薬の効果と眠気の2軸マップ"></canvas>
+              </div>
+              <p class="chart-footnote">
+                ※ 効果・眠気の感じ方には個人差があります。右上に位置するほど「眠気が少なく効果が高い」傾向（緑：市販薬あり／橙：処方専用）。
+              </p>
+            </div>
+
+            <div class="panel-card med-detail-card" id="med-detail-card"></div>
+          </div>
+
+          <div class="table-scroll" style="margin-bottom:22px;">
+            <table class="med-table" aria-label="主要第2世代抗ヒスタミン薬 比較一覧">
+              <thead>
+                <tr>
+                  <th>成分名（一般名）</th>
+                  <th>処方薬 / 主な市販薬</th>
+                  <th>服用回数・タイミング</th>
+                  <th>添付文書の運転注意</th>
+                  <th>特徴・向いている人</th>
+                </tr>
+              </thead>
+              <tbody id="med-table-body"></tbody>
+            </table>
+          </div>
+
+          <h3 style="margin:0 0 12px;font-size:1.02rem;">鼻づまり特化の内服薬 ＆ 眠くなりにくい漢方薬</h3>
+          <div class="med-cards-grid" id="special-oral-grid"></div>
+        </div>
+
+        <!-- Tab Pane 2: Nasal Sprays -->
+        <div class="med-pane" id="med-pane-nasal" role="tabpanel" hidden>
+          <div class="med-cards-grid" id="nasal-spray-grid"></div>
+        </div>
+
+        <!-- Tab Pane 3: Eye Drops -->
+        <div class="med-pane" id="med-pane-eye" role="tabpanel" hidden>
+          <div class="med-cards-grid" id="eye-drop-grid"></div>
+        </div>
+
+        <!-- Tab Pane 4: Clinical / Root-Cause Therapies -->
+        <div class="med-pane" id="med-pane-clinical" role="tabpanel" hidden>
+          <div class="med-cards-grid" id="clinical-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: DAILY SELF-CARE & PREVENTION GUIDE
+         ==================================================================== -->
+    <section class="section" id="daily-care">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">ACTIONABLE SELF-CARE CHECKLIST</p>
+            <h2 class="section-title">今日の飛散レベルに応じた生活・外出対策</h2>
+            <p class="section-desc" id="care-subtitle">
+              選択中エリアの飛散レベルに連動し、洗濯物・換気・マスク・帰宅ケアの推奨行動を表示しています。
+            </p>
+          </div>
+        </div>
+
+        <div class="care-grid" id="care-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPONSOR BANNER 2: Compact PR Strip before Footer
+         ==================================================================== -->
+    <aside class="sponsor-section" aria-label="スポンサー案内：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-compact">
+          <div class="sponsor-compact-left">
+            <img
+              class="sponsor-compact-logo"
+              src="./assets/hisator-logo.png"
+              width="46"
+              height="46"
+              alt="HisatorNotebook"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="sponsor-compact-text">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                <span class="sponsor-pr-badge">PR · 広告</span>
+                <span style="font-size:0.75rem;color:var(--ink-muted);">Windows / Android 対応</span>
+              </div>
+              <h3>花粉症の体調ログも、日々の知識整理も — HisatorNotebook</h3>
+              <p>マインドマップ・自由ノート・PDF書き込み・動画編集・3大AI連携を1つに統合。無料で試せます。</p>
+            </div>
+          </div>
+          <a
+            class="btn btn-warm btn-sm"
+            id="ad-bottom-cta"
+            href="https://hisator-notebook.com/"
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+          >
+            hisator-notebook.com を開く ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER + LIVE VISITOR COUNTER CARD
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand-title">花粉レーダー（Pollen Radar Japan）</p>
+          <p class="footer-text">
+            現在地周辺のリアルタイム気象・大気質と日本全国の地域別花粉カレンダーを組み合わせ、今日の飛散リスク・原因花粉・症状別の薬選びをわかりやすく確認できる無料Webアプリです。
+          </p>
+          <p class="footer-sources">
+            データ出典・連携：気象実況/予報・PM2.5・黄砂・欧州CAMS花粉データ
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>（CAMS ENSEMBLE / ECMWF / JMA） ·
+            地図タイル <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> ·
+            逆ジオコーディング BigDataCloud / 国土地理院。日本域の飛散指数はリアルタイム気象と地域別季節プロファイルに基づく推定モデルです。
+          </p>
+        </div>
+
+        <!-- Live Visitor Counter Card -->
+        <div class="visitor-card" id="visitor-counter-card" aria-label="来客数カウンター">
+          <div class="visitor-card-head">
+            <span>来客数カウンター</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">VISITOR STATS</span>
+          </div>
+          <div class="visitor-stats-row">
+            <div class="visitor-stat-box">
+              <span class="visitor-stat-label">累計来客数</span>
+              <span class="visitor-stat-num" id="footer-visitor-count">—</span>
+            </div>
+            <div class="visitor-stat-box">
+              <span class="visitor-stat-label">あなたの訪問</span>
+              <span class="visitor-stat-num" id="personal-visit-count">1</span>
+            </div>
+          </div>
+          <div class="visitor-status-line">
+            <span class="live-dot" id="visitor-status-dot" aria-hidden="true"></span>
+            <span id="visitor-status-note">集計データを読み込み中...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 花粉レーダー · Built &amp; published on GitHub Pages</span>
+        <span>
+          関連リンク：
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+          ·
+          <a href="https://github.com/PG-Darksan/pollen-radar" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./data.js"></script>
+  <script src="./model.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

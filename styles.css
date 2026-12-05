@@ -1,0 +1,2155 @@
+/* ==========================================================================
+   花粉レーダー (Pollen Radar Japan) — Botanical Observatory Design System
+   ========================================================================== */
+
+:root {
+  /* Light Theme — Warm Botanical Paper & Deep Cedar Ink */
+  --bg-page: #f5f3eb;
+  --bg-surface: #fdfcf7;
+  --bg-surface-2: #efede3;
+  --bg-subtle: #e7e4d7;
+  --bg-header: rgba(245, 243, 235, 0.88);
+
+  --ink-primary: #1c3127;
+  --ink-secondary: #43574c;
+  --ink-muted: #687a70;
+  --ink-inverse: #f7f6f0;
+
+  --brand-forest: #1e4233;
+  --brand-leaf: #2e7d5b;
+  --brand-leaf-soft: rgba(46, 125, 91, 0.11);
+  --brand-ochre: #c68618;
+  --brand-ochre-soft: rgba(198, 134, 24, 0.13);
+
+  /* 5-Level Pollen Severity Tokens */
+  --risk-0: #2e8b67;
+  --risk-1: #5e9e3c;
+  --risk-2: #c88918;
+  --risk-3: #d96226;
+  --risk-4: #b8293d;
+
+  --border-hairline: rgba(28, 49, 39, 0.11);
+  --border-strong: rgba(28, 49, 39, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(24, 42, 33, 0.04);
+  --shadow-sm: 0 4px 14px rgba(24, 42, 33, 0.06);
+  --shadow-md: 0 12px 30px rgba(24, 42, 33, 0.09);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --container-max: 1220px;
+  --header-h: 66px;
+}
+
+[data-theme="dark"] {
+  --bg-page: #101713;
+  --bg-surface: #17211c;
+  --bg-surface-2: #1e2b24;
+  --bg-subtle: #25342c;
+  --bg-header: rgba(16, 23, 19, 0.88);
+
+  --ink-primary: #edf1ea;
+  --ink-secondary: #bcc8bf;
+  --ink-muted: #8ea095;
+  --ink-inverse: #101713;
+
+  --brand-forest: #7ccca3;
+  --brand-leaf: #56b687;
+  --brand-leaf-soft: rgba(86, 182, 135, 0.14);
+  --brand-ochre: #e3aa42;
+  --brand-ochre-soft: rgba(227, 170, 66, 0.16);
+
+  --risk-0: #42b587;
+  --risk-1: #7fc15a;
+  --risk-2: #e3a735;
+  --risk-3: #eb7d44;
+  --risk-4: #e05265;
+
+  --border-hairline: rgba(224, 236, 227, 0.11);
+  --border-strong: rgba(224, 236, 227, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Reset & Base ------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-primary);
+  background-color: var(--bg-page);
+  background-image: radial-gradient(circle at 12% 0%, rgba(46, 125, 91, 0.05), transparent 44%),
+    radial-gradient(circle at 90% 8%, rgba(198, 134, 24, 0.05), transparent 38%);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--brand-leaf);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-leaf);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header ------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--header-h);
+  background: var(--bg-header);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-link:hover {
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.06rem;
+  letter-spacing: 0.04em;
+}
+
+.brand-sub {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: background-color 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: var(--brand-leaf-soft);
+  color: var(--ink-primary);
+  text-decoration: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-visitor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-leaf);
+  flex-shrink: 0;
+}
+
+.live-dot.is-fallback {
+  background: var(--brand-ochre);
+}
+
+.header-visitor-count {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.header-pr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+  white-space: nowrap;
+}
+
+.header-pr-pill:hover {
+  border-color: var(--brand-ochre);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.header-pr-pill img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.header-pr-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--brand-ochre-soft);
+  color: var(--brand-ochre);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.icon-btn:hover {
+  background: var(--bg-surface-2);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+/* Buttons ------------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand-forest);
+  color: var(--ink-inverse);
+  box-shadow: var(--shadow-xs);
+}
+
+[data-theme="dark"] .btn-primary {
+  background: var(--brand-leaf);
+  color: #0b140f;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-warm {
+  background: var(--brand-ochre);
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-warm {
+  color: #16120a;
+}
+
+.btn-warm:hover {
+  filter: brightness(1.06);
+}
+
+.btn-outline {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn-outline:hover {
+  background: var(--bg-surface-2);
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+/* Preview Banner ----------------------------------------------------------- */
+.preview-banner {
+  background: var(--brand-ochre-soft);
+  border-bottom: 1px solid rgba(198, 134, 24, 0.35);
+  padding: 9px 0;
+}
+
+.preview-banner[hidden] {
+  display: none;
+}
+
+.preview-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.preview-banner-text strong {
+  color: var(--ink-primary);
+}
+
+/* Hero Observatory --------------------------------------------------------- */
+.hero-section {
+  padding: 28px 0 42px;
+}
+
+.hero-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--brand-leaf);
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.03em;
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+.hero-lead {
+  margin: 8px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  max-width: 68ch;
+}
+
+/* Location & Season Toolbar */
+.observatory-toolbar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 210px;
+}
+
+.search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-size: 0.88rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--brand-leaf);
+  box-shadow: 0 0 0 3px var(--brand-leaf-soft);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  z-index: 700;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.search-dropdown[hidden] {
+  display: none;
+}
+
+.search-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 13px;
+  border: none;
+  border-bottom: 1px solid var(--border-hairline);
+  background: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.search-item:last-child {
+  border-bottom: none;
+}
+
+.search-item:hover {
+  background: var(--brand-leaf-soft);
+}
+
+.search-item-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.pref-select {
+  height: 40px;
+  padding: 0 32px 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-size: 0.86rem;
+  min-width: 175px;
+}
+
+.geo-status {
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+.season-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.season-bar-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 2px;
+}
+
+.chip-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  font-size: 0.79rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--brand-leaf);
+  color: var(--ink-primary);
+}
+
+.chip-btn.is-active {
+  background: var(--brand-forest);
+  border-color: var(--brand-forest);
+  color: var(--ink-inverse);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .chip-btn.is-active {
+  background: var(--brand-leaf);
+  border-color: var(--brand-leaf);
+  color: #0b140f;
+}
+
+/* Observatory Main Grid: Status Left + Interactive Map Right */
+.observatory-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+
+.status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.location-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.location-name {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.location-meta {
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.data-mode-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-leaf-soft);
+  color: var(--brand-leaf);
+  white-space: nowrap;
+}
+
+/* Gauge & Severity Summary */
+.risk-hero-box {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-hairline);
+}
+
+.risk-gauge-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin-inline: auto;
+}
+
+.risk-gauge-svg {
+  width: 112px;
+  height: 112px;
+  transform: rotate(-90deg);
+}
+
+.gauge-track {
+  fill: none;
+  stroke: var(--border-hairline);
+  stroke-width: 9;
+}
+
+.gauge-progress {
+  fill: none;
+  stroke: var(--risk-0);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s ease, stroke 0.35s ease;
+}
+
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.gauge-score {
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gauge-unit {
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.risk-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--risk-0);
+}
+
+.risk-range {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.risk-summary {
+  margin: 7px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.burst-alert {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(217, 98, 38, 0.14);
+  color: var(--risk-3);
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+
+.burst-alert[hidden] {
+  display: none;
+}
+
+/* Weather & Air Quality Mini Grid */
+.wx-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wx-metric {
+  background: var(--bg-page);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+}
+
+.wx-metric-label {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  display: block;
+}
+
+.wx-metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2px;
+  display: block;
+}
+
+.wx-metric-sub {
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  display: block;
+}
+
+.aq-adjuvant-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.8rem;
+}
+
+.aq-adjuvant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.aq-pill {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.aq-pill.is-low {
+  background: rgba(46, 139, 103, 0.14);
+  color: var(--risk-0);
+}
+
+.aq-pill.is-moderate {
+  background: rgba(200, 137, 24, 0.15);
+  color: var(--risk-2);
+}
+
+.aq-pill.is-high {
+  background: rgba(184, 41, 61, 0.15);
+  color: var(--risk-4);
+}
+
+/* Active Pollen Breakdown */
+.active-pollen-block h3 {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.active-pollen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.active-pollen-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.81rem;
+}
+
+.active-pollen-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pollen-bar-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.pollen-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.45s ease;
+}
+
+.active-pollen-score {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: right;
+  color: var(--ink-secondary);
+}
+
+/* Map Panel ---------------------------------------------------------------- */
+.map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.map-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.map-panel-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.map-panel-hint {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.map-layer-tabs {
+  display: inline-flex;
+  background: var(--bg-surface-2);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+}
+
+.tab-mini {
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.tab-mini.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.pollen-map-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 440px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+#pollen-map {
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  background: var(--bg-surface-2);
+}
+
+[data-theme="dark"] #pollen-map .leaflet-tile-pane {
+  filter: brightness(0.8) contrast(1.06) saturate(0.85);
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.legend-scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Custom Leaflet Markers */
+.pollen-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border: 2.5px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  line-height: 1.05;
+}
+
+.pollen-pin-center {
+  width: 46px;
+  height: 46px;
+  font-size: 0.85rem;
+}
+
+.pollen-pin-sub {
+  width: 34px;
+  height: 34px;
+  font-size: 0.72rem;
+  border-width: 2px;
+}
+
+.pollen-pin-dir {
+  font-size: 0.54rem;
+  font-family: var(--font-sans);
+  opacity: 0.92;
+  font-weight: 600;
+}
+
+.wind-arrow-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* Forecast Section (24h Chart + 7-Day Strip) ------------------------------- */
+.section {
+  padding: 52px 0;
+}
+
+.section-alt {
+  background: var(--bg-surface-2);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-leaf);
+  margin: 0 0 5px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+
+.section-desc {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  max-width: 68ch;
+}
+
+.forecast-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.chart-readout {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 230px;
+}
+
+#hourly-chart {
+  width: 100%;
+  height: 100%;
+}
+
+.chart-footnote {
+  margin: 10px 0 0;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+/* 7-Day Forecast List */
+.week-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.week-day-row {
+  display: grid;
+  grid-template-columns: 78px 64px minmax(0, 1fr) 72px 76px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-page);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.week-day-row:hover,
+.week-day-row.is-selected {
+  border-color: var(--brand-leaf);
+  background: var(--brand-leaf-soft);
+}
+
+.week-date {
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.week-wx {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.week-temps {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  text-align: right;
+}
+
+.week-risk-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  text-align: center;
+}
+
+/* Sponsor Banner (HisatorNotebook PR) -------------------------------------- */
+.sponsor-section {
+  padding: 26px 0;
+}
+
+.sponsor-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: center;
+}
+
+.sponsor-logo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sponsor-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
+}
+
+.sponsor-pr-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-ochre-soft);
+  color: var(--brand-ochre);
+  white-space: nowrap;
+}
+
+.sponsor-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin: 0 0 4px;
+}
+
+.sponsor-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.sponsor-desc {
+  margin: 0 0 12px;
+  font-size: 0.87rem;
+  color: var(--ink-secondary);
+}
+
+.sponsor-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.sponsor-features li::before {
+  content: "✓ ";
+  color: var(--brand-leaf);
+  font-weight: 700;
+}
+
+.sponsor-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.sponsor-platform-note {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.sponsor-compact {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-xs);
+}
+
+.sponsor-compact-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.sponsor-compact-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.sponsor-compact-text h3 {
+  margin: 0 0 3px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sponsor-compact-text p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Pollen Calendar Heatmap -------------------------------------------------- */
+.calendar-card {
+  margin-bottom: 28px;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.calendar-region-select {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-size: 0.84rem;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.calendar-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.8rem;
+}
+
+.calendar-table th {
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 6px 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.calendar-table th.is-current-month {
+  color: var(--brand-leaf);
+  background: var(--brand-leaf-soft);
+  border-radius: 6px;
+}
+
+.calendar-table td.cal-species-cell {
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding: 6px 10px 6px 4px;
+  white-space: nowrap;
+  text-align: left;
+  width: 170px;
+}
+
+.cal-heat-cell {
+  height: 30px;
+  border-radius: 5px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: transform 0.12s ease;
+}
+
+.cal-heat-cell.is-current-col {
+  outline: 2px solid var(--brand-leaf);
+  outline-offset: -2px;
+}
+
+.cal-note {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Pollen Encyclopedia Grid ------------------------------------------------- */
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pollen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pollen-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pollen-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.pollen-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pollen-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--bg-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pollen-emblem svg {
+  width: 44px;
+  height: 44px;
+}
+
+.pollen-card-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.pollen-card-name {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.season-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-2);
+  color: var(--ink-secondary);
+}
+
+.pollen-card-latin {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.pollen-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.8rem;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+}
+
+.pollen-spec-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.pollen-detail-line {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.pollen-detail-line strong {
+  color: var(--ink-primary);
+}
+
+.oas-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.77rem;
+}
+
+.oas-label {
+  font-weight: 700;
+  color: var(--brand-ochre);
+}
+
+.oas-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-ochre-soft);
+  color: var(--ink-primary);
+}
+
+.pollen-tip {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+/* Medicine Finder & Reference Section -------------------------------------- */
+.medical-disclaimer-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--brand-ochre);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-bottom: 24px;
+}
+
+.medical-disclaimer-strip strong {
+  color: var(--ink-primary);
+}
+
+.finder-card {
+  margin-bottom: 26px;
+}
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.finder-group {
+  margin-bottom: 16px;
+}
+
+.finder-group:last-child {
+  margin-bottom: 0;
+}
+
+.finder-group-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 8px;
+}
+
+.toggle-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle-pill {
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  font-size: 0.83rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.toggle-pill:hover {
+  border-color: var(--brand-leaf);
+}
+
+.toggle-pill.is-active {
+  background: var(--brand-forest);
+  border-color: var(--brand-forest);
+  color: var(--ink-inverse);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .toggle-pill.is-active {
+  background: var(--brand-leaf);
+  border-color: var(--brand-leaf);
+  color: #0b140f;
+}
+
+.finder-result-box {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.finder-combo-summary {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-leaf-soft);
+  font-weight: 500;
+}
+
+.pillar-block {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
+}
+
+.pillar-role {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--brand-leaf);
+  letter-spacing: 0.04em;
+}
+
+.pillar-title {
+  margin: 2px 0 8px;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.pillar-item {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.pillar-item:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.pillar-item-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.pillar-item-meta {
+  font-size: 0.76rem;
+  color: var(--brand-ochre);
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.pillar-item-note {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+}
+
+/* Medication Category Tabs */
+.med-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.med-tab-btn {
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.med-tab-btn.is-active {
+  background: var(--brand-forest);
+  border-color: var(--brand-forest);
+  color: var(--ink-inverse);
+}
+
+[data-theme="dark"] .med-tab-btn.is-active {
+  background: var(--brand-leaf);
+  border-color: var(--brand-leaf);
+  color: #0b140f;
+}
+
+.med-pane[hidden] {
+  display: none;
+}
+
+/* Antihistamine 2D Scatter Chart + Detail */
+.scatter-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.scatter-canvas-wrap {
+  width: 100%;
+  height: 310px;
+}
+
+#med-scatter-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.med-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.med-detail-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.med-detail-sub {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.med-stat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.med-stat-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+/* Comparison Table */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.med-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.med-table th,
+.med-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.med-table th {
+  background: var(--bg-surface-2);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.med-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.med-table tbody tr:hover,
+.med-table tbody tr.is-selected {
+  background: var(--brand-leaf-soft);
+}
+
+.driving-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.driving-badge.safe {
+  background: rgba(46, 139, 103, 0.14);
+  color: var(--risk-0);
+}
+
+.driving-badge.caution {
+  background: rgba(200, 137, 24, 0.16);
+  color: var(--risk-2);
+}
+
+.driving-badge.avoid {
+  background: rgba(184, 41, 61, 0.15);
+  color: var(--risk-4);
+}
+
+/* Info Cards Grid (Sprays, Eye Drops, Kampo, Clinical) */
+.med-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.med-info-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.med-info-card.is-warning {
+  border-color: rgba(184, 41, 61, 0.4);
+  background: rgba(184, 41, 61, 0.04);
+}
+
+.med-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-leaf-soft);
+  color: var(--brand-leaf);
+}
+
+.med-badge.is-warning {
+  background: rgba(184, 41, 61, 0.15);
+  color: var(--risk-4);
+}
+
+.med-badge.is-neutral {
+  background: var(--bg-surface-2);
+  color: var(--ink-secondary);
+}
+
+.med-info-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.38;
+}
+
+.med-info-meta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.med-info-body {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.med-warning-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(184, 41, 61, 0.1);
+  color: var(--risk-4);
+  font-size: 0.81rem;
+  font-weight: 600;
+}
+
+/* Daily Prevention Guide --------------------------------------------------- */
+.care-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.care-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.care-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--brand-leaf);
+  letter-spacing: 0.06em;
+}
+
+.care-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.care-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+/* Footer & Visitor Counter Card -------------------------------------------- */
+.site-footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-hairline);
+  padding: 40px 0 32px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.footer-brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.footer-text {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.footer-sources {
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.visitor-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.visitor-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.visitor-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.visitor-stat-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.visitor-stat-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.visitor-stat-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.visitor-status-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.footer-bottom {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+/* Responsive --------------------------------------------------------------- */
+@media (max-width: 1040px) {
+  .observatory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pollen-map-shell,
+  #pollen-map {
+    min-height: 380px;
+  }
+
+  .forecast-grid,
+  .finder-grid,
+  .scatter-layout,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sponsor-card {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .sponsor-logo-col {
+    flex-direction: row;
+  }
+
+  .sponsor-cta {
+    align-items: flex-start;
+  }
+
+  .care-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .header-nav {
+    display: none;
+  }
+
+  .header-pr-pill .header-pr-name {
+    display: none;
+  }
+
+  .pollen-grid,
+  .med-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .week-day-row {
+    grid-template-columns: 68px 54px minmax(0, 1fr) 62px 68px;
+    gap: 6px;
+    padding: 8px 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding-inline: 14px;
+  }
+
+  .header-visitor-label {
+    display: none;
+  }
+
+  .risk-hero-box {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .risk-label-row {
+    justify-content: center;
+  }
+
+  .wx-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .care-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pollen-specs {
+    grid-template-columns: 1fr;
+  }
+}
