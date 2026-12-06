@@ -175,7 +175,7 @@
     // Clicking anywhere on map selects that exact coordinate
     map.on("click", (e) => {
       const { lat, lng } = e.latlng;
-      setLocation(lat, lng, null, null, "地図上の指定地点を取得しました");
+      setLocation(lat, lng, null, null, "地図上の指定地点を取得");
     });
 
     // Map layer mode tabs
@@ -208,7 +208,7 @@
       prefSelect.addEventListener("change", () => {
         const p = DATA.PREFECTURES.find((x) => x.code === prefSelect.value);
         if (!p) return;
-        setLocation(p.lat, p.lon, `${p.name} ${p.city}`, p.name, `${p.name}を表示しています`);
+        setLocation(p.lat, p.lon, `${p.name} ${p.city}`, p.name, `${p.name}を表示中`);
       });
     }
 
@@ -248,7 +248,7 @@
     function renderDropdown(items) {
       if (!dropdown) return;
       if (!items.length) {
-        dropdown.innerHTML = `<div class="search-item"><span class="search-item-sub">該当する地名が見つかりませんでした</span></div>`;
+        dropdown.innerHTML = `<div class="search-item"><span class="search-item-sub">該当する地名は無い</span></div>`;
         dropdown.hidden = false;
         return;
       }
@@ -343,7 +343,7 @@
     const btn = $("#btn-locate");
 
     if (!navigator.geolocation) {
-      if (statusEl) statusEl.textContent = "このブラウザは位置情報APIに対応していません（地名検索をご利用ください）";
+      if (statusEl) statusEl.textContent = "このブラウザは位置情報APIに非対応（地名検索を使う）";
       return;
     }
 
@@ -354,7 +354,7 @@
       (pos) => {
         if (btn) btn.disabled = false;
         const { latitude, longitude } = pos.coords;
-        setLocation(latitude, longitude, null, null, "GPS現在地を取得しました");
+        setLocation(latitude, longitude, null, null, "GPS現在地を取得");
       },
       (err) => {
         if (btn) btn.disabled = false;
@@ -382,7 +382,7 @@
       if (active.isPreview && bannerText) {
         bannerText.innerHTML = `<strong>季節プレビュー表示中：${escapeHtml(
           active.preset.label
-        )}</strong>（実況の気象条件 × ${active.month}月${active.day}日の地域花粉プロファイルでシミュレーション表示しています）`;
+        )}</strong>（実況の気象条件 × ${active.month}月${active.day}日の地域花粉プロファイルで計算した試算）`;
       }
     }
 
@@ -1765,7 +1765,7 @@
 
     const r = evalResult.risk;
     if (sub) {
-      sub.textContent = `${state.locationLabel}の飛散レベル「${r.label}（指数 ${evalResult.score}）」に合わせた推奨アクションです。`;
+      sub.textContent = `${state.locationLabel}の飛散レベル「${r.label}（指数 ${evalResult.score}）」に合わせた対策`;
     }
 
     const items = [
@@ -1779,13 +1779,13 @@
         title: "換気と空気清浄機の運用",
         body:
           aqEval?.adjuvantLevel === "high"
-            ? `${r.ventilation}。本日はPM2.5・黄砂も高めのため、HEPA空気清浄機の連続運転を推奨します。`
+            ? `${r.ventilation}。本日はPM2.5・黄砂も高めのため、HEPA空気清浄機を連続運転する`
             : r.ventilation
       },
       {
         tag: "OUTING GEAR · 外出装備",
         title: "マスク・メガネ・服装",
-        body: `${r.mask}。ウールやフリースより表面が滑らかなナイロン・ポリエステル系の上着の方が花粉の付着を大幅に減らせます。`
+        body: `${r.mask}。ウールやフリースより表面が滑らかなナイロン・ポリエステル系の上着の方が花粉が付きにくい`
       },
       {
         tag: "HOME RETURN · 帰宅ケア",
