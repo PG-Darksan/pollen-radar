@@ -359,7 +359,7 @@
       (err) => {
         if (btn) btn.disabled = false;
         if (!userTriggered) return;
-        let msg = "現在地を取得できませんでした。地名検索や都道府県選択を使用";
+        let msg = "現在地を取得できなかった。地名検索や都道府県選択を使用";
         if (err.code === 1) msg = "位置情報の許可がオフ。地名検索や地図クリックで指定できる";
         else if (err.code === 3) msg = "位置情報の取得がタイムアウト。再試行";
         if (statusEl) statusEl.textContent = msg;
