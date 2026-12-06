@@ -99,7 +99,7 @@ window.POLLEN_DATA = (function () {
     chugoku_shikoku: { id: "chugoku_shikoku", name: "中国・四国", note: "2月上旬からスギ、3〜5月にヒノキが飛散。黄砂と重なる春先は症状悪化に注意" },
     kyushu: { id: "kyushu", name: "九州", note: "全国で最も早く2月初旬からスギ飛散が開始。ヒノキや黄砂・PM2.5の影響も受けやすい地域だ" },
     okinawa: { id: "okinawa", name: "沖縄", note: "スギ・ヒノキは自生がほぼなく飛散は極少。通年のイネ科・サトウキビ周辺雑草・ヨモギ等が中心だ" },
-    overseas: { id: "overseas", name: "海外エリア", note: "欧州圏ではOpen-Meteo CAMS実測花粉データを、その他地域では気象条件からの飛散リスク目安を表示する" }
+    overseas: { id: "overseas", name: "海外エリア", note: "欧州圏ではOpen-Meteo経由のCAMS花粉予測データを、その他地域では気象条件からの飛散リスク目安を表示する" }
   };
 
   const PREFECTURES = [

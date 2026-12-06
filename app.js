@@ -638,11 +638,11 @@
     const timeStamp = cur.time ? cur.time.replace("T", " ") : "";
     $("#loc-meta").textContent = `${state.lat.toFixed(4)}°N, ${state.lon.toFixed(4)}°E · ${
       regionObj.name
-    }${fc.isFallback ? " · オフライン標準値" : ` · 観測 ${timeStamp}`}`;
+    }${fc.isFallback ? " · オフライン標準値" : ` · ${timeStamp} 時点`}`;
 
     const modeTag = $("#data-mode-tag");
     if (modeTag) {
-      if (evalResult.mode === "cams-live") modeTag.textContent = "欧州CAMS実測データ";
+      if (evalResult.mode === "cams-live") modeTag.textContent = "欧州CAMS予測データ";
       else if (activeDate.isPreview) modeTag.textContent = `${activeDate.month}月プレビュー`;
       else modeTag.textContent = "実況気象×地域モデル";
     }
@@ -664,7 +664,7 @@
     }
     $("#risk-range").textContent =
       evalResult.mode === "cams-live"
-        ? `実測合計 ${evalResult.estimatedGrains} grains/m³`
+        ? `CAMS予測の合計 ${evalResult.estimatedGrains} grains/m³`
         : `${evalResult.risk.rangeLabel}（推定 ${evalResult.estimatedGrains}個/cm²）`;
     $("#risk-summary").textContent = evalResult.risk.summary;
 
