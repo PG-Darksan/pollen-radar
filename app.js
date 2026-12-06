@@ -359,9 +359,9 @@
       (err) => {
         if (btn) btn.disabled = false;
         if (!userTriggered) return;
-        let msg = "現在地を取得できませんでした。地名検索や都道府県選択をご利用ください。";
-        if (err.code === 1) msg = "位置情報の許可がオフになっています。地名検索や地図クリックで指定できます。";
-        else if (err.code === 3) msg = "位置情報の取得がタイムアウトしました。再度お試しください。";
+        let msg = "現在地を取得できませんでした。地名検索や都道府県選択を使用";
+        if (err.code === 1) msg = "位置情報の許可がオフ。地名検索や地図クリックで指定できる";
+        else if (err.code === 3) msg = "位置情報の取得がタイムアウト。再試行";
         if (statusEl) statusEl.textContent = msg;
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
@@ -709,7 +709,7 @@
       const top5 = evalResult.speciesBreakdown.slice(0, 5);
       const anyActive = top5.some((x) => x.score >= 4);
       if (!anyActive) {
-        listEl.innerHTML = `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">現在の季節（${activeDate.month}月）は主要花粉のオフシーズンです。上の「時期切替」から3月スギ最盛期・4月ヒノキ期・9月秋花粉期の飛散内訳をプレビューできます。</p>`;
+        listEl.innerHTML = `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">現在の季節（${activeDate.month}月）は主要花粉のオフシーズン。上の「時期切替」で3月スギ最盛期・4月ヒノキ期・9月秋花粉期の飛散内訳をプレビューできる</p>`;
       } else {
         listEl.innerHTML = top5
           .map((item) => {
