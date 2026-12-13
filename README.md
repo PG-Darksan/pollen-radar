@@ -2,7 +2,7 @@
 
 現在地周辺の花粉飛散状況マップ・リアルタイム気象×大気質（PM2.5・黄砂）連携・日本の主要10種の花粉図鑑・症状別の薬選びナビ＆生活対策ガイドを提供する、ビルド不要の静的Webアプリです。
 
-**公開URL（GitHub Pages）：** https://pg-darksan.github.io/pollen-radar/
+**公開URL（GitHub Pages）：** https://pollen-radar.hisator-notebook.com/
 
 ## 主な機能
 
